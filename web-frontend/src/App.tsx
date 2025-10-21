@@ -8,8 +8,23 @@ import { SettingsContext, emptySettings } from "./context/settings";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Suspense, lazy } from "react";
 import Skeleton from "@mui/material/Skeleton";
+import { AuthProvider } from "./auth/AuthProvider";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { LoginPage } from "./components/LoginPage/loginPage";
+import { AuthCallback } from "./components/AuthCallback";
 
-const Browse = lazy(() => import("./routes/browse"));
+const Browse = lazy(() => import("./routes/browse").catch(() => {
+  console.error('Failed to load Browse component');
+  // Return a fallback component
+  return {
+    default: () => (
+      <div>
+        <h1>Error Loading Browse</h1>
+        <p>Please refresh the page or contact support.</p>
+      </div>
+    )
+  };
+}));
 
 function MainContainer() {
   return (
@@ -39,21 +54,38 @@ function App() {
     <SettingsContext.Provider value={settings}>
       <BrowserRouter basename={basename}>
         <ErrorBoundary>
-          <Suspense fallback={<Skeleton variant="rectangular" />}>
-            <Routes>
-              <Route path="/" element={<MainContainer />}>
-                <Route path="/browse/*" element={<Browse />} />
-              </Route>
-              <Route
-                path="*"
-                element={
-                  <main style={{ padding: "1rem" }}>
-                    <p>There's nothing here!</p>
-                  </main>
-                }
-              />
-            </Routes>
-          </Suspense>
+          {/* Wrap everything in AuthProvider */}
+          <AuthProvider>
+            <Suspense fallback={<Skeleton variant="rectangular" height={400} />}>
+              <Routes>
+                {/* Public routes - no authentication required */}
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/auth/code" element={<AuthCallback />} />
+
+                {/* Protected routes - authentication required */}
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <MainContainer />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route path="browse/*" element={<Browse />} />
+                </Route>
+
+                {/* 404 route */}
+                <Route
+                  path="*"
+                  element={
+                    <main style={{ padding: "1rem" }}>
+                      <p>There's nothing here!</p>
+                    </main>
+                  }
+                />
+              </Routes>
+            </Suspense>
+          </AuthProvider>
         </ErrorBoundary>
       </BrowserRouter>
     </SettingsContext.Provider>

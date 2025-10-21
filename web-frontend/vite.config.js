@@ -4,11 +4,11 @@ import { viteRequire } from "vite-require";
 import { webcrypto as crypto } from "crypto";
 
 // vite.config.js
-if (!global.crypto) {
-  global.crypto = require("crypto");
-  global.crypto.getRandomValues = (arr) =>
-    require("crypto").randomFillSync(arr);
-}
+// if (!global.crypto) {
+//   global.crypto = require("crypto");
+//   global.crypto.getRandomValues = (arr) =>
+//     require("crypto").randomFillSync(arr);
+// }
 
 export default defineConfig({
   base: "/ui/",
@@ -31,6 +31,10 @@ export default defineConfig({
       },
     }),
   ],
+  define:{
+    'process.env':{},
+    'global':{}
+  },
   test: {
     globals: true,
     environment: "jsdom",

@@ -16,6 +16,7 @@ import { components } from "../openapi_schemas";
 import { metadata } from "../client";
 import { SettingsContext } from "../context/settings";
 import { useParams } from "react-router-dom";
+//import {useAuthenticatedFetch} from "../auth/hooks";
 
 const ArrayOverview = lazy(
   () => import("../components/overview-array/overview-array"),
